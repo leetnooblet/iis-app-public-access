@@ -101,7 +101,7 @@ Test from a machine outside the network. Use `curl.exe` with `--resolve` to poin
 | `<origin-host>` directly, no service token | 403 |
 | Internal access to the app | Unchanged (200 or the app's normal redirect) |
 
-Do not print credentials in test output. Our first test printed a redirect URL with the password in it, and that password had to be rotated.
+Do not print credentials in test output. A redirect URL can include the password, so check output before you share it.
 
 ### 7. Make it survive reboots
 
@@ -137,8 +137,8 @@ The internal site does not change during any of these steps.
 
 ## Lessons learned
 
-- **Build the gate before starting the connector.** We started the connector before the gate existed, so the public name reached the app without a login for about four minutes. The fix was to stop the connector and build the gate. Check the Cloudflare logs for any window like this.
-- **Keep credentials out of output.** Test scripts and session logs printed a password. Rotate any credential that appears in logs.
+- **Build the gate before starting the connector.** If the connector runs before the gate exists, the public name reaches the app with no login. Keep the connector stopped until the gate passes its tests, and review Cloudflare logs for any window like this.
+- **Keep credentials out of output.** Test scripts and session logs can print passwords. Rotate any credential that appears in logs.
 - **Route beats custom domain for a Worker** when DNS records already exist.
 - **Token permissions are easy to miss.** Route creation returned 403 until Workers Routes Write was added to the token.
 - **Give propagation time.** Right after a route is created, you can see 404 even though the config is correct. Retest after a short wait.
